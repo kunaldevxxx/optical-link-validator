@@ -1,0 +1,65 @@
+---
+# Optical Link Validator - Test Configuration
+# All values shown are defaults. Override only what you need.
+
+interface:
+  name: "eth0"            # OS interface name for the port under test
+  peer_name: "eth1"       # Peer port (far-end of the link)
+  speed_gbps: 100.0       # Negotiated link speed (1/10/25/40/100/400)
+  mtu: 9000               # Interface MTU (jumbo frames enabled)
+  src_mac: "02:00:00:00:00:01"
+  dst_mac: "02:00:00:00:00:02"
+  vlan_id: null           # Set to an integer (1-4094) to enable VLAN tagging
+  mock_mode: true         # true = software simulation; false = real hardware
+
+thresholds:
+  # Throughput: must achieve >= 99.9% of line rate
+  min_throughput_fraction: 0.999
+
+  # Frame loss: must be < 0.001% at any load level
+  max_frame_loss_rate: 0.00001
+
+  # Latency thresholds (microseconds)
+  max_latency_p50_us: 5.0
+  max_latency_p99_us: 50.0
+  max_latency_max_us: 100.0
+
+  # BER: post-FEC must be below ITU-T G.826 Class A (1e-12)
+  max_ber: 1.0e-12
+  # BER with injection: must detect errors at or above the alarm threshold
+  max_ber_with_injection: 1.0e-6
+
+  # Auto-negotiation: must complete within 2 seconds
+  max_negotiation_duration_ms: 2000.0
+  require_highest_speed: true
+
+  # All reset cycles must recover cleanly
+  reset_success_rate: 1.0
+
+traffic:
+  # Wire frame sizes to test (bytes, must be in range [64, 9022])
+  frame_sizes: [64, 128, 256, 512, 1024, 1518, 9000]
+
+  # Load levels for frame loss sweep (percentage of line rate)
+  load_levels: [10.0, 25.0, 50.0, 75.0, 90.0, 100.0]
+
+  # Test duration parameters (seconds)
+  throughput_duration_seconds: 5.0
+  latency_duration_seconds: 3.0
+  ber_duration_seconds: 5.0
+
+  # BER injection levels to probe
+  ber_injection_levels: [1.0e-6, 1.0e-9, 1.0e-12]
+
+  # Number of link reset cycles
+  reset_cycle_count: 10
+
+  # Payload fill pattern: random | zeroes | ones | incremental | alternating
+  payload_pattern: "incremental"
+
+report:
+  output_dir: "./reports"
+  suite_name: "Optical Link Validation Suite"
+  dut_name: "DUT"
+  generate_html: true
+  generate_json: true
